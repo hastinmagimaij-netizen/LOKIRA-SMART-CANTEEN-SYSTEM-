@@ -1,0 +1,50 @@
+{% extends 'canteen/base.html' %}
+{% block title %}All Shops – LOKIRA Admin{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <aside class="dash-sidebar admin-sidebar">
+    <div class="dash-shop-info">
+      <div class="admin-badge"><i class="fas fa-shield-alt"></i></div>
+      <div class="dash-shop-name">Admin Panel</div>
+    </div>
+    <nav class="dash-nav">
+      <a href="/admin-panel/dashboard/" class="dash-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin-panel/sellers/" class="dash-nav-item"><i class="fas fa-store"></i> Sellers</a>
+      <a href="/admin-panel/shops/" class="dash-nav-item active"><i class="fas fa-building"></i> All Shops</a>
+      <a href="/admin-panel/orders/" class="dash-nav-item"><i class="fas fa-receipt"></i> All Orders</a>
+      <a href="/admin-panel/logout/" class="dash-nav-item logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-header"><div><h1>Active Shops</h1><p>Approved canteens on LOKIRA</p></div></div>
+    <div class="table-card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Shop</th><th>Owner</th><th>UPI ID</th><th>Total Orders</th><th>Total Revenue</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for shop in shops %}
+            <tr>
+              <td><strong>{{ shop.shop_name }}</strong><br><code class="shop-id-small">{{ shop.shop_id }}</code></td>
+              <td>{{ shop.owner_name }}<br><small>{{ shop.phone }}</small></td>
+              <td><code>{{ shop.upi_id }}</code></td>
+              <td>{{ shop.order_count|default:0 }}</td>
+              <td>₹{{ shop.revenue|default:0 }}</td>
+              <td>
+                <span class="status-pill {% if shop.is_open %}confirmed{% else %}cancelled{% endif %}">
+                  {% if shop.is_open %}Open{% else %}Closed{% endif %}
+                </span>
+              </td>
+              <td><a href="/shop/{{ shop.shop_id }}/" target="_blank" class="btn btn-sm btn-outline">View</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="empty-td">No approved shops yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends 'canteen/base.html' %}
+{% block title %}{{ shop.shop_name }} Menu – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="shop-menu-page">
+  <!-- Shop Header -->
+  <div class="shop-header-banner">
+    <div class="shop-header-content">
+      {% if shop.logo %}
+        <img src="{{ shop.logo.url }}" alt="{{ shop.shop_name }}" class="shop-header-logo">
+      {% else %}
+        <div class="shop-header-logo-placeholder">{{ shop.shop_name|first|upper }}</div>
+      {% endif %}
+      <div class="shop-header-info">
+        <h1 class="shop-header-name">{{ shop.shop_name }}</h1>
+        <p class="shop-header-owner"><i class="fas fa-user"></i> {{ shop.owner_name }}</p>
+        {% if shop.description %}
+          <p class="shop-header-desc">{{ shop.description }}</p>
+        {% endif %}
+        <div class="shop-header-meta">
+          <span class="shop-status-badge {% if shop.is_open %}open{% else %}closed{% endif %}">
+            {% if shop.is_open %}🟢 Open Now{% else %}🔴 Currently Closed{% endif %}
+          </span>
+          <span class="shop-id-badge">{{ shop.shop_id }}</span>
+          {% if avg_rating > 0 %}
+            <span class="rating-badge">⭐ {{ avg_rating }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-layout">
+    <!-- Menu Items -->
+    <div class="menu-section">
+      <!-- Category Filter -->
+      {% if categories %}
+      <div class="category-tabs">
+        <button class="cat-tab active" data-cat="all">All Items</button>
+        {% for cat in categories %}
+          <button class="cat-tab" data-cat="{{ cat.id }}">{{ cat.name }}</button>
+        {% endfor %}
+        <button class="cat-tab" data-cat="veg">🟢 Veg</button>
+        <button class="cat-tab" data-cat="nonveg">🔴 Non-Veg</button>
+      </div>
+      {% endif %}
+
+      <!-- Products Grid -->
+      <div class="products-grid" id="productsGrid">
+        {% for product in products %}
+        {% if product.is_available %}
+        <div class="product-card"
+             data-id="{{ product.id }}"
+             data-name="{{ product.name }}"
+             data-price="{{ product.price }}"
+             data-cat="{{ product.category.id|default:'none' }}"
+             data-veg="{{ product.is_veg|yesno:'true,false' }}">
+          <div class="product-img-wrap">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-img">
+            {% else %}
+              <div class="product-img-placeholder">
+                <i class="fas fa-utensils"></i>
+              </div>
+            {% endif %}
+            <div class="product-veg-badge">
+              {% if product.is_veg %}
+                <span class="veg-dot veg"></span>
+              {% else %}
+                <span class="veg-dot nonveg"></span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="product-info">
+            <h3 class="product-name">{{ product.name }}</h3>
+            {% if product.description %}
+              <p class="product-desc">{{ product.description|truncatechars:60 }}</p>
+            {% endif %}
+            <div class="product-footer">
+              <span class="product-price">₹{{ product.price }}</span>
+              <div class="quantity-control" id="qty-{{ product.id }}" style="display:none;">
+                <button class="qty-btn minus" onclick="updateQty({{ product.id }}, -1)">−</button>
+                <span class="qty-val" id="qty-val-{{ product.id }}">0</span>
+                <button class="qty-btn plus" onclick="updateQty({{ product.id }}, 1)">+</button>
+              </div>
+              <button class="add-to-cart-btn" id="add-btn-{{ product.id }}"
+                onclick="addToCart({{ product.id }}, '{{ product.name|escapejs }}', {{ product.price }})">
+                <i class="fas fa-plus"></i> Add
+              </button>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if not products %}
+      <div class="empty-state">
+        <div class="empty-icon">🍽️</div>
+        <h3>Menu coming soon</h3>
+        <p>This canteen hasn't added menu items yet.</p>
+      </div>
+      {% endif %}
+
+      <!-- Reviews -->
+      <div class="reviews-section">
+        <h2 class="section-title">Customer Reviews
+          {% if avg_rating > 0 %}
+            <span class="avg-rating">⭐ {{ avg_rating }}/5</span>
+          {% endif %}
+        </h2>
+
+        <!-- Add Review -->
+        <div class="review-form-wrap">
+          <h3>Write a Review</h3>
+          <form method="POST" action="/shop/{{ shop.shop_id }}/review/">
+            {% csrf_token %}
+            <div class="form-row">
+              {{ review_form.customer_name.label_tag }}
+              {{ review_form.customer_name }}
+            </div>
+            <div class="form-row">
+              {{ review_form.customer_email.label_tag }}
+              {{ review_form.customer_email }}
+            </div>
+            <div class="form-row">
+              <label>Rating</label>
+              <div class="star-rating">
+                {% for i in "12345" %}
+                  <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" required>
+                  <label for="star{{ i }}">⭐</label>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="form-row">
+              {{ review_form.comment.label_tag }}
+              {{ review_form.comment }}
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+          </form>
+        </div>
+
+        {% if reviews %}
+        <div class="reviews-list">
+          {% for review in reviews %}
+          <div class="review-card">
+            <div class="review-header">
+              <div class="reviewer-avatar">{{ review.customer_name|first|upper }}</div>
+              <div class="reviewer-info">
+                <span class="reviewer-name">{{ review.customer_name }}</span>
+                <span class="review-date">{{ review.created_at|date:"d M Y" }}</span>
+              </div>
+              <div class="review-stars">
+                {% for i in "12345" %}
+                  <span class="{% if forloop.counter <= review.rating %}star-filled{% else %}star-empty{% endif %}">★</span>
+                {% endfor %}
+              </div>
+            </div>
+            {% if review.comment %}
+              <p class="review-text">{{ review.comment }}</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="cart-header">
+        <h2><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+        <span class="cart-count-badge" id="cartCount">0</span>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty" id="cartEmpty">
+          <i class="fas fa-shopping-basket"></i>
+          <p>Your cart is empty</p>
+          <p class="cart-empty-sub">Add items from the menu</p>
+        </div>
+      </div>
+      <div class="cart-footer" id="cartFooter" style="display:none;">
+        <div class="cart-total">
+          <span>Total</span>
+          <span class="cart-total-amt" id="cartTotal">₹0</span>
+        </div>
+        <a href="/shop/{{ shop.shop_id }}/checkout/" class="btn btn-primary btn-full" id="checkoutBtn">
+          <i class="fas fa-arrow-right"></i> Proceed to Checkout
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Cart Button (mobile) -->
+<button class="floating-cart-btn" id="floatingCart" onclick="toggleCartMobile()" style="display:none;">
+  <i class="fas fa-shopping-cart"></i>
+  <span class="floating-cart-count" id="floatingCartCount">0</span>
+  <span class="floating-cart-total" id="floatingCartTotal">₹0</span>
+</button>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+  const SHOP_ID = "{{ shop.shop_id }}";
+  // Initialize cart from server session data
+  const serverCart = {
+    {% for item in cart_items %}
+      "{{ item.product.id }}": {{ item.quantity }},
+    {% endfor %}
+  };
+</script>
+{% load static %}<script src="{% static 'js/cart.js' %}"></script>
+{% endblock %}

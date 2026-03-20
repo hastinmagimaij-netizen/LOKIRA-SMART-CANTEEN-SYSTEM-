@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LOKIRA – Smart College Canteen Ordering System{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23FF6B35'/><text y='.9em' font-size='65' x='10' fill='white' font-weight='bold'>L</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-brand">
+      <div class="nav-logo">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="10" fill="#FF6B35"/>
+          <path d="M10 28V14h4v10h8v4H10zm14-14h8v4h-8v-4zm0 5h8v4h-8v-4zm0 5h8v4h-8v-4z" fill="white"/>
+        </svg>
+      </div>
+      <div class="nav-title">
+        <span class="brand-name">LOKIRA</span>
+        <span class="brand-sub">Smart Canteen</span>
+      </div>
+    </a>
+    
+    <button class="nav-toggle" id="navToggle">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/" class="nav-link {% block nav_home %}{% endblock %}"><i class="fas fa-home"></i> Home</a></li>
+      <li><a href="/" class="nav-link {% block nav_shops %}{% endblock %}"><i class="fas fa-store"></i> Shops</a></li>
+      {% if request.session.is_lokira_admin %}
+        <li><a href="/admin-panel/dashboard/" class="nav-link"><i class="fas fa-tachometer-alt"></i> Admin</a></li>
+        <li><a href="/admin-panel/logout/" class="nav-link nav-btn-outline"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      {% elif user.is_authenticated and user.shop %}
+        <li><a href="/seller/dashboard/" class="nav-link"><i class="fas fa-chart-bar"></i> Dashboard</a></li>
+        <li><a href="/seller/logout/" class="nav-link nav-btn-outline"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      {% else %}
+        <li><a href="/seller/login/" class="nav-link"><i class="fas fa-user-tie"></i> Seller</a></li>
+        <li><a href="/seller/register/" class="nav-link nav-btn"><i class="fas fa-plus"></i> Register Shop</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+      <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+      {{ message }}
+      <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <div class="nav-logo">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="10" fill="#FF6B35"/>
+          <path d="M10 28V14h4v10h8v4H10zm14-14h8v4h-8v-4zm0 5h8v4h-8v-4zm0 5h8v4h-8v-4z" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">LOKIRA</div>
+        <div class="brand-sub">Smart College Canteen Ordering System</div>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="/seller/register/">Register Shop</a>
+      <a href="/seller/login/">Seller Login</a>
+      <a href="/admin-panel/login/">Admin</a>
+    </div>
+    <div class="footer-copy">© 2026 LOKIRA. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

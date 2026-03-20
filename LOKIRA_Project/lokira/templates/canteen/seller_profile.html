@@ -1,0 +1,79 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Shop Settings – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="dashboard-page">
+  <aside class="dash-sidebar">
+    <div class="dash-shop-info">
+      <div class="dash-shop-logo-placeholder">{{ shop.shop_name|first|upper }}</div>
+      <div class="dash-shop-name">{{ shop.shop_name }}</div>
+    </div>
+    <nav class="dash-nav">
+      <a href="/seller/dashboard/" class="dash-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/seller/products/" class="dash-nav-item"><i class="fas fa-utensils"></i> Menu Items</a>
+      <a href="/seller/orders/" class="dash-nav-item"><i class="fas fa-receipt"></i> Orders</a>
+      <a href="/seller/qr-code/" class="dash-nav-item"><i class="fas fa-qrcode"></i> QR Code</a>
+      <a href="/seller/profile/" class="dash-nav-item active"><i class="fas fa-cog"></i> Settings</a>
+      <a href="/seller/logout/" class="dash-nav-item logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-header">
+      <div><h1>Shop Settings</h1><p>Update your shop information</p></div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="form-card">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-row">
+          <label>Shop Name</label>
+          {{ form.shop_name }}
+        </div>
+        <div class="form-row">
+          <label>Owner Name</label>
+          {{ form.owner_name }}
+        </div>
+        <div class="form-row-2">
+          <div class="form-row">
+            <label>Phone</label>
+            {{ form.phone }}
+          </div>
+          <div class="form-row">
+            <label>UPI ID</label>
+            {{ form.upi_id }}
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Description</label>
+          {{ form.description }}
+        </div>
+        <div class="form-row">
+          <label>Shop Logo</label>
+          {% if shop.logo %}
+            <img src="{{ shop.logo.url }}" alt="Logo" class="current-img-preview">
+          {% endif %}
+          {{ form.logo }}
+        </div>
+        <div class="form-row checkbox-row">
+          <label class="checkbox-label">
+            {{ form.is_open }}
+            <span>Shop is Open</span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

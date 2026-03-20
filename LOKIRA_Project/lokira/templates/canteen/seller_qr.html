@@ -1,0 +1,125 @@
+{% extends 'canteen/base.html' %}
+{% block title %}QR Code – {{ shop.shop_name }} – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="dashboard-page">
+  <aside class="dash-sidebar">
+    <div class="dash-shop-info">
+      <div class="dash-shop-logo-placeholder">{{ shop.shop_name|first|upper }}</div>
+      <div class="dash-shop-name">{{ shop.shop_name }}</div>
+    </div>
+    <nav class="dash-nav">
+      <a href="/seller/dashboard/" class="dash-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/seller/products/" class="dash-nav-item"><i class="fas fa-utensils"></i> Menu Items</a>
+      <a href="/seller/orders/" class="dash-nav-item"><i class="fas fa-receipt"></i> Orders</a>
+      <a href="/seller/qr-code/" class="dash-nav-item active"><i class="fas fa-qrcode"></i> QR Code</a>
+      <a href="/seller/profile/" class="dash-nav-item"><i class="fas fa-cog"></i> Settings</a>
+      <a href="/seller/logout/" class="dash-nav-item logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-header">
+      <div><h1>Shop QR Code</h1><p>Print and display this outside your canteen</p></div>
+    </div>
+
+    <div class="qr-section">
+      <div class="qr-card">
+        <div class="qr-card-header">
+          <div class="qr-brand">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="32">
+              <rect width="40" height="40" rx="10" fill="#FF6B35"/>
+              <path d="M10 28V14h4v10h8v4H10zm14-14h8v4h-8v-4zm0 5h8v4h-8v-4zm0 5h8v4h-8v-4z" fill="white"/>
+            </svg>
+            <div>
+              <div class="qr-brand-name">LOKIRA</div>
+              <div class="qr-brand-sub">Scan to Order</div>
+            </div>
+          </div>
+          <div class="qr-shop-name">{{ shop.shop_name }}</div>
+        </div>
+
+        {% if shop.qr_code %}
+        <div class="qr-image-wrap">
+          <img src="{{ shop.qr_code.url }}" alt="QR Code for {{ shop.shop_name }}" class="qr-image" id="qrImage">
+        </div>
+        {% else %}
+        <div class="qr-placeholder">
+          <i class="fas fa-qrcode"></i>
+          <p>QR code generating...</p>
+        </div>
+        {% endif %}
+
+        <div class="qr-card-footer">
+          <div class="qr-shop-id">Shop ID: {{ shop.shop_id }}</div>
+          <div class="qr-url">{{ request.scheme }}://{{ request.get_host }}/shop/{{ shop.shop_id }}/</div>
+        </div>
+      </div>
+
+      <div class="qr-actions-panel">
+        <h2>Shop Details</h2>
+        <div class="qr-info-row">
+          <span class="qr-info-label">Shop ID</span>
+          <code class="qr-info-value">{{ shop.shop_id }}</code>
+        </div>
+        <div class="qr-info-row">
+          <span class="qr-info-label">Shop URL</span>
+          <div class="qr-url-copy">
+            <code id="shopUrl">/shop/{{ shop.shop_id }}/</code>
+            <button onclick="copyUrl()" class="copy-btn"><i class="fas fa-copy"></i></button>
+          </div>
+        </div>
+        <div class="qr-info-row">
+          <span class="qr-info-label">Status</span>
+          <span class="status-pill {{ shop.status }}">{{ shop.get_status_display }}</span>
+        </div>
+
+        <div class="qr-download-btns">
+          {% if shop.qr_code %}
+          <a href="{{ shop.qr_code.url }}" download="LOKIRA_QR_{{ shop.shop_id }}.png" class="btn btn-primary btn-full">
+            <i class="fas fa-download"></i> Download QR Code
+          </a>
+          {% endif %}
+          <button onclick="printQR()" class="btn btn-outline btn-full">
+            <i class="fas fa-print"></i> Print QR Code
+          </button>
+        </div>
+
+        <div class="qr-instructions">
+          <h3>Instructions</h3>
+          <ol>
+            <li>Download or print the QR code</li>
+            <li>Laminate it for durability</li>
+            <li>Place it visibly outside your canteen</li>
+            <li>Students scan it to view your menu and place orders</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function copyUrl() {
+  const url = window.location.origin + '/shop/{{ shop.shop_id }}/';
+  navigator.clipboard.writeText(url);
+  const btn = document.querySelector('.copy-btn');
+  btn.innerHTML = '<i class="fas fa-check"></i>';
+  setTimeout(() => btn.innerHTML = '<i class="fas fa-copy"></i>', 2000);
+}
+function printQR() {
+  const img = document.getElementById('qrImage');
+  if (!img) return;
+  const win = window.open('');
+  win.document.write(`
+    <html><head><title>LOKIRA QR - {{ shop.shop_name }}</title>
+    <style>body{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;}
+    h2{color:#FF6B35;} p{color:#666;}</style></head>
+    <body><h2>LOKIRA – Scan to Order</h2><img src="${img.src}" width="300"><p>{{ shop.shop_name }} | {{ shop.shop_id }}</p>
+    <script>window.print();<\/script></body></html>
+  `);
+}
+</script>
+{% endblock %}

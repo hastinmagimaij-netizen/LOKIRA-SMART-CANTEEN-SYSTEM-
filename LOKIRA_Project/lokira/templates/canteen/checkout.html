@@ -1,0 +1,120 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Checkout – {{ shop.shop_name }} – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="checkout-page">
+  <div class="page-header">
+    <a href="/shop/{{ shop.shop_id }}/" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Menu</a>
+    <h1>Checkout</h1>
+    <p>{{ shop.shop_name }}</p>
+  </div>
+
+  <div class="checkout-layout">
+    <!-- Order Summary -->
+    <div class="order-summary-panel">
+      <h2 class="panel-title"><i class="fas fa-receipt"></i> Order Summary</h2>
+      <div class="summary-items">
+        {% for item in cart_items %}
+        <div class="summary-item">
+          <div class="summary-item-info">
+            <span class="summary-item-name">{{ item.product.name }}</span>
+            <span class="summary-item-qty">× {{ item.quantity }}</span>
+          </div>
+          <span class="summary-item-price">₹{{ item.subtotal }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="summary-total">
+        <span>Total Amount</span>
+        <span class="total-amount">₹{{ cart_total }}</span>
+      </div>
+    </div>
+
+    <!-- Checkout Form -->
+    <div class="checkout-form-panel">
+      <form method="POST" action="/shop/{{ shop.shop_id }}/place-order/">
+        {% csrf_token %}
+
+        <div class="form-section">
+          <h2 class="panel-title"><i class="fas fa-user"></i> Your Details</h2>
+          <div class="form-row">
+            <label>Full Name *</label>
+            {{ form.customer_name }}
+            {% if form.customer_name.errors %}
+              <span class="field-error">{{ form.customer_name.errors.0 }}</span>
+            {% endif %}
+          </div>
+          <div class="form-row">
+            <label>Email Address *</label>
+            {{ form.customer_email }}
+            <small class="field-hint">Order confirmation will be sent here</small>
+            {% if form.customer_email.errors %}
+              <span class="field-error">{{ form.customer_email.errors.0 }}</span>
+            {% endif %}
+          </div>
+          <div class="form-row">
+            <label>Phone Number *</label>
+            {{ form.customer_phone }}
+            <small class="field-hint">SMS notification will be sent</small>
+            {% if form.customer_phone.errors %}
+              <span class="field-error">{{ form.customer_phone.errors.0 }}</span>
+            {% endif %}
+          </div>
+          <div class="form-row">
+            <label>Special Instructions</label>
+            {{ form.notes }}
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2 class="panel-title"><i class="fas fa-credit-card"></i> Payment Method</h2>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="upi" checked>
+              <div class="payment-option-content">
+                <div class="payment-icons">
+                  <span class="pay-icon gpay">G Pay</span>
+                  <span class="pay-icon phonepe">PhonePe</span>
+                  <span class="pay-icon paytm">Paytm</span>
+                </div>
+                <div class="payment-label">UPI Payment</div>
+                <div class="payment-desc">Pay with Google Pay, PhonePe, Paytm or any UPI app</div>
+              </div>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment_method" value="razorpay">
+              <div class="payment-option-content">
+                <div class="payment-icons">
+                  <span class="pay-icon card"><i class="fas fa-credit-card"></i> Card</span>
+                  <span class="pay-icon net"><i class="fas fa-university"></i> NetBank</span>
+                </div>
+                <div class="payment-label">Online Payment</div>
+                <div class="payment-desc">Pay with Credit/Debit Card, Net Banking, or Wallet</div>
+              </div>
+            </label>
+          </div>
+          {% if form.payment_method.errors %}
+            <span class="field-error">{{ form.payment_method.errors.0 }}</span>
+          {% endif %}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="form-errors">
+          {% for error in form.non_field_errors %}
+            <p class="field-error">{{ error }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg checkout-submit">
+          <i class="fas fa-lock"></i> Place Order (₹{{ cart_total }})
+        </button>
+        <p class="checkout-note">
+          <i class="fas fa-shield-alt"></i> Your order details will be sent via email and SMS.
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'canteen/base.html' %}
+{% block title %}All Orders – LOKIRA Admin{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <aside class="dash-sidebar admin-sidebar">
+    <div class="dash-shop-info">
+      <div class="admin-badge"><i class="fas fa-shield-alt"></i></div>
+      <div class="dash-shop-name">Admin Panel</div>
+    </div>
+    <nav class="dash-nav">
+      <a href="/admin-panel/dashboard/" class="dash-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin-panel/sellers/" class="dash-nav-item"><i class="fas fa-store"></i> Sellers</a>
+      <a href="/admin-panel/shops/" class="dash-nav-item"><i class="fas fa-building"></i> All Shops</a>
+      <a href="/admin-panel/orders/" class="dash-nav-item active"><i class="fas fa-receipt"></i> All Orders</a>
+      <a href="/admin-panel/logout/" class="dash-nav-item logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-header"><div><h1>All Orders</h1><p>Platform-wide order history</p></div></div>
+    <div class="table-card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Order ID</th><th>Shop</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td><code class="order-id-code">{{ order.order_id }}</code></td>
+              <td>{{ order.shop.shop_name }}</td>
+              <td>{{ order.customer_name|default:"Guest" }}<br><small>{{ order.customer_email }}</small></td>
+              <td>{{ order.items.count }} item{{ order.items.count|pluralize }}</td>
+              <td><strong>₹{{ order.total_amount }}</strong></td>
+              <td>
+                {% if order.payment %}
+                  <span class="status-pill {{ order.payment.status }}">{{ order.payment.get_payment_method_display }}</span>
+                {% else %}-{% endif %}
+              </td>
+              <td><span class="status-pill {{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td>{{ order.created_at|date:"d M Y, h:i A" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="empty-td">No orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

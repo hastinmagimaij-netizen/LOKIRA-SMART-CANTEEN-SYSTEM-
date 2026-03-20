@@ -1,0 +1,130 @@
+{% extends 'canteen/base.html' %}
+{% block title %}UPI Payment – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="payment-page">
+  <div class="payment-card">
+    <div class="payment-header">
+      <div class="payment-logo">💳</div>
+      <h1>Pay via UPI</h1>
+      <p>Complete your payment to confirm the order</p>
+    </div>
+
+    <div class="order-mini-summary">
+      <div class="mini-row">
+        <span>Order ID</span>
+        <strong>{{ order.order_id }}</strong>
+      </div>
+      <div class="mini-row">
+        <span>Shop</span>
+        <strong>{{ order.shop.shop_name }}</strong>
+      </div>
+      <div class="mini-row total-row">
+        <span>Amount</span>
+        <strong class="amount-highlight">₹{{ order.total_amount }}</strong>
+      </div>
+    </div>
+
+    <div class="upi-options">
+      <h3>Open Payment App</h3>
+      <div class="upi-apps">
+        <a href="{{ upi_link }}" class="upi-app-btn gpay-btn">
+          <span class="upi-app-icon">G</span>
+          <span>Google Pay</span>
+        </a>
+        <a href="{{ upi_link }}" class="upi-app-btn phonepe-btn">
+          <span class="upi-app-icon">P</span>
+          <span>PhonePe</span>
+        </a>
+        <a href="{{ upi_link }}" class="upi-app-btn paytm-btn">
+          <span class="upi-app-icon">₹</span>
+          <span>Paytm</span>
+        </a>
+        <a href="{{ upi_link }}" class="upi-app-btn bhim-btn">
+          <span class="upi-app-icon">B</span>
+          <span>BHIM UPI</span>
+        </a>
+      </div>
+
+      <div class="upi-divider"><span>or pay using UPI ID</span></div>
+
+      <div class="upi-id-display">
+        <span class="upi-id-label">UPI ID</span>
+        <span class="upi-id-value" id="upiId">{{ order.shop.upi_id }}</span>
+        <button class="copy-btn" onclick="copyUPI()"><i class="fas fa-copy"></i></button>
+      </div>
+    </div>
+
+    <div class="payment-confirm-section">
+      <p class="confirm-instruction">
+        <i class="fas fa-info-circle"></i>
+        After completing the UPI payment, enter your Transaction ID below and click Confirm.
+      </p>
+      <div class="form-row">
+        <label>Transaction ID (UTR Number)</label>
+        <input type="text" id="transactionId" class="form-input" placeholder="e.g. 123456789012">
+      </div>
+      <button class="btn btn-primary btn-full btn-lg" onclick="confirmUPIPayment()">
+        <i class="fas fa-check-circle"></i> Confirm Payment
+      </button>
+      <p class="payment-skip">
+        <a href="/order/{{ order.order_id }}/success/" onclick="return confirmWithoutTxn()">
+          I've paid but don't have Transaction ID
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const ORDER_ID = "{{ order.order_id }}";
+
+function copyUPI() {
+  navigator.clipboard.writeText(document.getElementById('upiId').textContent);
+  alert('UPI ID copied!');
+}
+
+function confirmUPIPayment() {
+  const txnId = document.getElementById('transactionId').value.trim();
+  if (!txnId) {
+    alert('Please enter Transaction ID');
+    return;
+  }
+
+  fetch('/payment/verify/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+    body: JSON.stringify({order_id: ORDER_ID, transaction_id: txnId, payment_method: 'upi'})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      window.location.href = '/order/' + ORDER_ID + '/success/';
+    } else {
+      alert('Payment verification failed. Please try again.');
+    }
+  });
+}
+
+function confirmWithoutTxn() {
+  return confirm('Confirm that you have completed the payment?');
+}
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+</script>
+{% endblock %}

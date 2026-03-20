@@ -1,0 +1,93 @@
+{% extends 'canteen/base.html' %}
+{% block title %}{{ action }} Product – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="dashboard-page">
+  <aside class="dash-sidebar">
+    <div class="dash-shop-info">
+      <div class="dash-shop-logo-placeholder">{{ shop.shop_name|first|upper }}</div>
+      <div class="dash-shop-name">{{ shop.shop_name }}</div>
+    </div>
+    <nav class="dash-nav">
+      <a href="/seller/dashboard/" class="dash-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/seller/products/" class="dash-nav-item active"><i class="fas fa-utensils"></i> Menu Items</a>
+      <a href="/seller/orders/" class="dash-nav-item"><i class="fas fa-receipt"></i> Orders</a>
+      <a href="/seller/qr-code/" class="dash-nav-item"><i class="fas fa-qrcode"></i> QR Code</a>
+      <a href="/seller/profile/" class="dash-nav-item"><i class="fas fa-cog"></i> Settings</a>
+      <a href="/seller/logout/" class="dash-nav-item logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-header">
+      <div>
+        <a href="/seller/products/" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Products</a>
+        <h1>{{ action }} Menu Item</h1>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <form method="POST" enctype="multipart/form-data" class="product-form">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <label>Product Name <span class="required">*</span></label>
+          {{ form.name }}
+          {% if form.name.errors %}<span class="field-error">{{ form.name.errors.0 }}</span>{% endif %}
+        </div>
+
+        <div class="form-row">
+          <label>Description</label>
+          {{ form.description }}
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-row">
+            <label>Price (₹) <span class="required">*</span></label>
+            {{ form.price }}
+            {% if form.price.errors %}<span class="field-error">{{ form.price.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-row">
+            <label>Category</label>
+            {{ form.category }}
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Product Image</label>
+          {% if product and product.image %}
+            <div class="current-image">
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" class="current-img-preview">
+              <span>Current image</span>
+            </div>
+          {% endif %}
+          {{ form.image }}
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-row checkbox-row">
+            <label class="checkbox-label">
+              {{ form.is_veg }}
+              <span>Vegetarian <span class="veg-dot veg"></span></span>
+            </label>
+          </div>
+          <div class="form-row checkbox-row">
+            <label class="checkbox-label">
+              {{ form.is_available }}
+              <span>Available Now</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-save"></i> {{ action }} Product
+          </button>
+          <a href="/seller/products/" class="btn btn-outline btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+{% endblock %}

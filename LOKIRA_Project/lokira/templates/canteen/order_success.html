@@ -1,0 +1,102 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Order Confirmed – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="success-page">
+  <div class="success-card">
+    <div class="success-animation">
+      <div class="success-circle">
+        <div class="success-check">✓</div>
+      </div>
+    </div>
+    <h1 class="success-title">Order Confirmed!</h1>
+    <p class="success-subtitle">Your order has been placed successfully</p>
+
+    <div class="order-id-display">
+      <span class="order-id-label">Your Order ID</span>
+      <div class="order-id-value" id="orderIdDisplay">{{ order.order_id }}</div>
+      <button class="copy-order-btn" onclick="copyOrderId()">
+        <i class="fas fa-copy"></i> Copy ID
+      </button>
+    </div>
+
+    <div class="success-details">
+      <div class="detail-row">
+        <i class="fas fa-store"></i>
+        <div>
+          <span class="detail-label">Shop</span>
+          <span class="detail-value">{{ order.shop.shop_name }}</span>
+        </div>
+      </div>
+      <div class="detail-row">
+        <i class="fas fa-rupee-sign"></i>
+        <div>
+          <span class="detail-label">Total Amount</span>
+          <span class="detail-value amount">₹{{ order.total_amount }}</span>
+        </div>
+      </div>
+      <div class="detail-row">
+        <i class="fas fa-clock"></i>
+        <div>
+          <span class="detail-label">Order Time</span>
+          <span class="detail-value">{{ order.created_at|date:"d M Y, h:i A" }}</span>
+        </div>
+      </div>
+      <div class="detail-row">
+        <i class="fas fa-info-circle"></i>
+        <div>
+          <span class="detail-label">Status</span>
+          <span class="detail-value status-badge confirmed">{{ order.status|title }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-items-success">
+      <h3>Items Ordered</h3>
+      {% for item in order.items.all %}
+      <div class="success-item">
+        <span class="success-item-name">{{ item.product_name }}</span>
+        <span class="success-item-qty">× {{ item.quantity }}</span>
+        <span class="success-item-price">₹{{ item.subtotal }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="notification-note">
+      <div class="notif-row">
+        <i class="fas fa-envelope"></i>
+        <span>Confirmation sent to <strong>{{ order.customer_email }}</strong></span>
+      </div>
+      <div class="notif-row">
+        <i class="fas fa-sms"></i>
+        <span>SMS sent to <strong>{{ order.customer_phone }}</strong></span>
+      </div>
+    </div>
+
+    <div class="success-instruction">
+      <i class="fas fa-hand-point-right"></i>
+      Show your Order ID <strong>{{ order.order_id }}</strong> at the counter to collect your food.
+    </div>
+
+    <div class="success-actions">
+      <a href="/shop/{{ order.shop.shop_id }}/" class="btn btn-primary">
+        <i class="fas fa-arrow-left"></i> Order More
+      </a>
+      <a href="/" class="btn btn-outline">
+        <i class="fas fa-home"></i> Home
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function copyOrderId() {
+  navigator.clipboard.writeText('{{ order.order_id }}');
+  const btn = document.querySelector('.copy-order-btn');
+  btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+  setTimeout(() => btn.innerHTML = '<i class="fas fa-copy"></i> Copy ID', 2000);
+}
+</script>
+{% endblock %}

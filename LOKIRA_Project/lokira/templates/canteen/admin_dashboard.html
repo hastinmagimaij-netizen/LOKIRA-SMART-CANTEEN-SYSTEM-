@@ -1,0 +1,167 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Admin Dashboard – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="dashboard-page">
+  <aside class="dash-sidebar admin-sidebar">
+    <div class="dash-shop-info">
+      <div class="admin-badge"><i class="fas fa-shield-alt"></i></div>
+      <div class="dash-shop-name">Admin Panel</div>
+      <div class="dash-shop-id">LOKIRA System</div>
+    </div>
+    <nav class="dash-nav">
+      <a href="/admin-panel/dashboard/" class="dash-nav-item active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin-panel/sellers/" class="dash-nav-item"><i class="fas fa-store"></i> Sellers</a>
+      <a href="/admin-panel/shops/" class="dash-nav-item"><i class="fas fa-building"></i> All Shops</a>
+      <a href="/admin-panel/orders/" class="dash-nav-item"><i class="fas fa-receipt"></i> All Orders</a>
+      <a href="/admin-panel/logout/" class="dash-nav-item logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-header">
+      <div><h1>Admin Dashboard</h1><p>LOKIRA System Overview</p></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card orange">
+        <div class="stat-card-icon"><i class="fas fa-store"></i></div>
+        <div class="stat-card-info">
+          <div class="stat-card-num">{{ approved_shops }}</div>
+          <div class="stat-card-label">Active Shops</div>
+        </div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-card-icon"><i class="fas fa-clock"></i></div>
+        <div class="stat-card-info">
+          <div class="stat-card-num">{{ pending_shops }}</div>
+          <div class="stat-card-label">Pending Approval</div>
+        </div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-card-icon"><i class="fas fa-rupee-sign"></i></div>
+        <div class="stat-card-info">
+          <div class="stat-card-num">₹{{ today_revenue }}</div>
+          <div class="stat-card-label">Today's Revenue</div>
+        </div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-card-icon"><i class="fas fa-receipt"></i></div>
+        <div class="stat-card-info">
+          <div class="stat-card-num">{{ total_orders }}</div>
+          <div class="stat-card-label">Total Orders</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue Chart -->
+    <div class="chart-card">
+      <div class="chart-card-header"><h2>Platform Revenue (Last 7 Days)</h2></div>
+      <canvas id="revenueChart" height="80"></canvas>
+    </div>
+
+    <!-- Pending Approvals -->
+    {% if pending_sellers %}
+    <div class="table-card">
+      <div class="table-card-header">
+        <h2>⚠️ Pending Approvals ({{ pending_sellers|length }})</h2>
+        <a href="/admin-panel/sellers/?status=pending" class="btn btn-sm btn-outline">View All</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Shop Name</th><th>Owner</th><th>Phone</th><th>Email</th><th>UPI ID</th><th>Registered</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for shop in pending_sellers %}
+            <tr>
+              <td><strong>{{ shop.shop_name }}</strong><br><small>{{ shop.shop_id }}</small></td>
+              <td>{{ shop.owner_name }}</td>
+              <td>{{ shop.phone }}</td>
+              <td>{{ shop.email }}</td>
+              <td><code>{{ shop.upi_id }}</code></td>
+              <td>{{ shop.created_at|date:"d M Y" }}</td>
+              <td>
+                <form method="POST" action="/admin-panel/sellers/{{ shop.pk }}/approve/" style="display:inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success">✓ Approve</button>
+                </form>
+                <form method="POST" action="/admin-panel/sellers/{{ shop.pk }}/reject/" style="display:inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Reject this shop?')">✗ Reject</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Orders -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <h2>Recent Orders (Platform-wide)</h2>
+        <a href="/admin-panel/orders/" class="btn btn-sm btn-outline">View All</a>
+      </div>
+      {% if recent_orders %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Order ID</th><th>Shop</th><th>Customer</th><th>Amount</th><th>Status</th><th>Time</th></tr>
+          </thead>
+          <tbody>
+            {% for order in recent_orders %}
+            <tr>
+              <td><code class="order-id-code">{{ order.order_id }}</code></td>
+              <td>{{ order.shop.shop_name }}</td>
+              <td>{{ order.customer_name|default:"Guest" }}<br><small>{{ order.customer_phone }}</small></td>
+              <td><strong>₹{{ order.total_amount }}</strong></td>
+              <td><span class="status-pill {{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td>{{ order.created_at|date:"d M, h:i A" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-table"><p>No orders yet on the platform.</p></div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const revenueData = {{ revenue_data|safe }};
+const ctx = document.getElementById('revenueChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: revenueData.map(d => d.date),
+    datasets: [{
+      label: 'Revenue (₹)',
+      data: revenueData.map(d => d.revenue),
+      borderColor: '#FF6B35',
+      backgroundColor: 'rgba(255,107,53,0.1)',
+      borderWidth: 3,
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#FF6B35',
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+{% endblock %}

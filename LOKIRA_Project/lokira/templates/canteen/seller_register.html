@@ -1,0 +1,102 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Register Your Shop – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="auth-page">
+  <div class="auth-split">
+    <div class="auth-info-panel">
+      <div class="auth-info-brand">
+        <div class="auth-logo-wrap">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="#FF6B35"/>
+            <path d="M10 28V14h4v10h8v4H10zm14-14h8v4h-8v-4zm0 5h8v4h-8v-4zm0 5h8v4h-8v-4z" fill="white"/>
+          </svg>
+        </div>
+        <h1>LOKIRA</h1>
+        <p>Smart College Canteen</p>
+      </div>
+      <h2>Start accepting digital orders today</h2>
+      <ul class="auth-benefits">
+        <li><i class="fas fa-qrcode"></i> Get a unique QR code for your shop</li>
+        <li><i class="fas fa-bell"></i> Receive instant order notifications</li>
+        <li><i class="fas fa-chart-line"></i> Track daily revenue & analytics</li>
+        <li><i class="fas fa-mobile-alt"></i> Manage everything from your phone</li>
+        <li><i class="fas fa-rupee-sign"></i> Accept UPI & card payments</li>
+      </ul>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-form-header">
+        <h2>Register Your Shop</h2>
+        <p>Already registered? <a href="/seller/login/">Log in here</a></p>
+      </div>
+
+      <form method="POST" class="auth-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="form-alert error">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-row">
+          <label>Shop Name <span class="required">*</span></label>
+          {{ form.shop_name }}
+          {% if form.shop_name.errors %}<span class="field-error">{{ form.shop_name.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-row">
+          <label>Owner Name <span class="required">*</span></label>
+          {{ form.owner_name }}
+          {% if form.owner_name.errors %}<span class="field-error">{{ form.owner_name.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-row-2">
+          <div class="form-row">
+            <label>Phone Number <span class="required">*</span></label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<span class="field-error">{{ form.phone.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-row">
+            <label>UPI ID <span class="required">*</span></label>
+            {{ form.upi_id }}
+            {% if form.upi_id.errors %}<span class="field-error">{{ form.upi_id.errors.0 }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Email Address <span class="required">*</span></label>
+          {{ form.email }}
+          {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-row-2">
+          <div class="form-row">
+            <label>Password <span class="required">*</span></label>
+            {{ form.password }}
+            {% if form.password.errors %}<span class="field-error">{{ form.password.errors.0 }}</span>{% endif %}
+          </div>
+          <div class="form-row">
+            <label>Confirm Password <span class="required">*</span></label>
+            {{ form.confirm_password }}
+            {% if form.confirm_password.errors %}<span class="field-error">{{ form.confirm_password.errors.0 }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Shop Description</label>
+          {{ form.description }}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg">
+          <i class="fas fa-store"></i> Register Shop
+        </button>
+
+        <p class="auth-note">
+          <i class="fas fa-info-circle"></i>
+          Your registration will be reviewed by admin. You'll be notified once approved.
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

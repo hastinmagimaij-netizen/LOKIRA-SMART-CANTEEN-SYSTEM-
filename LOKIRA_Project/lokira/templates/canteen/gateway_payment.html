@@ -1,0 +1,120 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Online Payment – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="payment-page">
+  <div class="payment-card">
+    <div class="payment-header">
+      <div class="payment-logo">🏦</div>
+      <h1>Online Payment</h1>
+      <p>Secure payment via Razorpay</p>
+    </div>
+
+    <div class="order-mini-summary">
+      <div class="mini-row"><span>Order ID</span><strong>{{ order.order_id }}</strong></div>
+      <div class="mini-row"><span>Shop</span><strong>{{ order.shop.shop_name }}</strong></div>
+      <div class="mini-row total-row"><span>Amount</span><strong class="amount-highlight">₹{{ order.total_amount }}</strong></div>
+    </div>
+
+    <div class="gateway-section">
+      {% if razorpay_order %}
+      <button class="btn btn-primary btn-full btn-lg" id="rzpBtn">
+        <i class="fas fa-credit-card"></i> Pay ₹{{ order.total_amount }} with Razorpay
+      </button>
+      {% else %}
+      <div class="gateway-placeholder">
+        <div class="placeholder-note">
+          <i class="fas fa-info-circle"></i>
+          <strong>Payment Gateway Setup Required</strong>
+          <p>Configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in settings.py to enable this payment method.</p>
+          <p>For testing, you can simulate payment below:</p>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="simulatePayment()">
+          <i class="fas fa-play-circle"></i> Simulate Successful Payment (Testing)
+        </button>
+      </div>
+      {% endif %}
+
+      <div class="upi-divider"><span>or pay via UPI</span></div>
+      <a href="/payment/upi/{{ order.order_id }}/" class="btn btn-outline btn-full">
+        <i class="fas fa-mobile-alt"></i> Switch to UPI Payment
+      </a>
+    </div>
+
+    <div class="gateway-security">
+      <i class="fas fa-shield-alt"></i> Secured by 256-bit SSL encryption
+      <span class="gateway-logos">
+        <span class="gw-logo">Visa</span>
+        <span class="gw-logo">Mastercard</span>
+        <span class="gw-logo">RuPay</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+{% if razorpay_order %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var options = {
+  "key": "{{ razorpay_key }}",
+  "amount": "{{ order.total_amount|floatformat:0 }}00",
+  "currency": "INR",
+  "name": "LOKIRA",
+  "description": "Order {{ order.order_id }}",
+  "order_id": "{{ razorpay_order.id }}",
+  "prefill": {
+    "name": "{{ order.customer_name }}",
+    "email": "{{ order.customer_email }}",
+    "contact": "{{ order.customer_phone }}"
+  },
+  "theme": {"color": "#FF6B35"},
+  "handler": function(response) {
+    fetch('/payment/verify/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+      body: JSON.stringify({
+        order_id: '{{ order.order_id }}',
+        transaction_id: response.razorpay_payment_id,
+        payment_method: 'razorpay'
+      })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) window.location.href = '/order/{{ order.order_id }}/success/';
+    });
+  }
+};
+document.getElementById('rzpBtn').onclick = function() {
+  var rzp = new Razorpay(options);
+  rzp.open();
+};
+</script>
+{% endif %}
+<script>
+function simulatePayment() {
+  if(!confirm('Simulate a successful payment for testing?')) return;
+  fetch('/payment/verify/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+    body: JSON.stringify({
+      order_id: '{{ order.order_id }}',
+      transaction_id: 'TEST' + Date.now(),
+      payment_method: 'razorpay'
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) window.location.href = '/order/{{ order.order_id }}/success/';
+  });
+}
+function getCookie(name) {
+  let c = null;
+  document.cookie.split(';').forEach(cookie => {
+    if (cookie.trim().startsWith(name + '=')) c = decodeURIComponent(cookie.trim().slice(name.length + 1));
+  });
+  return c;
+}
+</script>
+{% endblock %}

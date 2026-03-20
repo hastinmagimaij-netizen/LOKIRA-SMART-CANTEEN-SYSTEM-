@@ -1,0 +1,178 @@
+{% extends 'canteen/base.html' %}
+{% block title %}LOKIRA – Smart College Canteen Ordering System{% endblock %}
+{% block nav_home %}active{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🎓 College Canteen Made Smart</div>
+    <h1 class="hero-title">
+      Order Fresh Food<br>
+      <span class="hero-accent">Faster Than Ever</span>
+    </h1>
+    <p class="hero-desc">Scan a QR code outside your canteen, browse the menu, place your order, and pay — all from your phone. No queues. No waiting.</p>
+    <div class="hero-actions">
+      <a href="#shops" class="btn btn-primary btn-lg">
+        <i class="fas fa-store"></i> View Canteens
+      </a>
+      <a href="/seller/register/" class="btn btn-outline btn-lg">
+        <i class="fas fa-plus"></i> Register Your Shop
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">{{ shops|length }}</span>
+        <span class="stat-label">Active Shops</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">100%</span>
+        <span class="stat-label">Digital Payments</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">QR</span>
+        <span class="stat-label">Easy Ordering</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="phone-mock">
+      <div class="phone-screen">
+        <div class="phone-header">
+          <div class="ph-logo">L</div>
+          <span>LOKIRA</span>
+        </div>
+        <div class="phone-menu">
+          <div class="pm-item">
+            <div class="pm-icon">🍱</div>
+            <div class="pm-info"><div class="pm-name">Veg Biryani</div><div class="pm-price">₹65</div></div>
+            <button class="pm-add">+</button>
+          </div>
+          <div class="pm-item">
+            <div class="pm-icon">☕</div>
+            <div class="pm-info"><div class="pm-name">Filter Coffee</div><div class="pm-price">₹20</div></div>
+            <button class="pm-add">+</button>
+          </div>
+          <div class="pm-item">
+            <div class="pm-icon">🥘</div>
+            <div class="pm-info"><div class="pm-name">Meals</div><div class="pm-price">₹80</div></div>
+            <button class="pm-add">+</button>
+          </div>
+        </div>
+        <div class="phone-btn">Place Order →</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works">
+  <div class="section-container">
+    <div class="section-header">
+      <h2>How It Works</h2>
+      <p>Four simple steps to your perfect meal</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">📱</div>
+        <h3>Scan QR Code</h3>
+        <p>Scan the QR code displayed outside your canteen shop</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">🍽️</div>
+        <h3>Browse Menu</h3>
+        <p>View all available items with prices and add to cart</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">💳</div>
+        <h3>Pay Online</h3>
+        <p>Pay via UPI, Google Pay, PhonePe or card payment</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon">✅</div>
+        <h3>Collect Order</h3>
+        <p>Get your Order ID by SMS & email, collect when ready</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOPS SECTION -->
+<section class="shops-section" id="shops">
+  <div class="section-container">
+    <div class="section-header">
+      <h2>Active Canteens</h2>
+      <p>Choose your canteen and start ordering</p>
+    </div>
+
+    {% if shops %}
+    <div class="shops-grid">
+      {% for shop in shops %}
+      <a href="/shop/{{ shop.shop_id }}/" class="shop-card">
+        <div class="shop-card-header">
+          {% if shop.logo %}
+            <img src="{{ shop.logo.url }}" alt="{{ shop.shop_name }}" class="shop-logo">
+          {% else %}
+            <div class="shop-logo-placeholder">{{ shop.shop_name|first|upper }}</div>
+          {% endif %}
+          <div class="shop-status {% if shop.is_open %}open{% else %}closed{% endif %}">
+            {% if shop.is_open %}🟢 Open{% else %}🔴 Closed{% endif %}
+          </div>
+        </div>
+        <div class="shop-card-body">
+          <h3 class="shop-name">{{ shop.shop_name }}</h3>
+          <p class="shop-owner"><i class="fas fa-user"></i> {{ shop.owner_name }}</p>
+          {% if shop.description %}
+          <p class="shop-desc">{{ shop.description|truncatechars:80 }}</p>
+          {% endif %}
+          <div class="shop-meta">
+            <span><i class="fas fa-qrcode"></i> {{ shop.shop_id }}</span>
+            <span class="shop-cta">View Menu →</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🏪</div>
+      <h3>No canteens available yet</h3>
+      <p>Be the first to register your canteen on LOKIRA!</p>
+      <a href="/seller/register/" class="btn btn-primary">Register Your Shop</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- SELLER CTA -->
+<section class="seller-cta">
+  <div class="section-container">
+    <div class="cta-card">
+      <div class="cta-content">
+        <h2>Own a Canteen?</h2>
+        <p>Join LOKIRA and accept digital orders from students. Get your own QR code, manage inventory, and track revenue — all in one place.</p>
+        <div class="cta-actions">
+          <a href="/seller/register/" class="btn btn-primary btn-lg">
+            <i class="fas fa-store"></i> Register Your Shop
+          </a>
+          <a href="/seller/login/" class="btn btn-outline btn-lg">
+            <i class="fas fa-sign-in-alt"></i> Seller Login
+          </a>
+        </div>
+      </div>
+      <div class="cta-features">
+        <div class="cta-feature"><i class="fas fa-qrcode"></i> Auto QR Code Generation</div>
+        <div class="cta-feature"><i class="fas fa-bell"></i> Instant Order Notifications</div>
+        <div class="cta-feature"><i class="fas fa-chart-line"></i> Revenue Analytics</div>
+        <div class="cta-feature"><i class="fas fa-mobile-alt"></i> Mobile-First Dashboard</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

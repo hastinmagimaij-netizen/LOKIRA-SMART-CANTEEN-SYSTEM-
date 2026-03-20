@@ -1,0 +1,106 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Menu Items – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="dashboard-page">
+  <aside class="dash-sidebar">
+    <div class="dash-shop-info">
+      <div class="dash-shop-logo-placeholder">{{ shop.shop_name|first|upper }}</div>
+      <div class="dash-shop-name">{{ shop.shop_name }}</div>
+      <div class="dash-shop-id">{{ shop.shop_id }}</div>
+    </div>
+    <nav class="dash-nav">
+      <a href="/seller/dashboard/" class="dash-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/seller/products/" class="dash-nav-item active"><i class="fas fa-utensils"></i> Menu Items</a>
+      <a href="/seller/orders/" class="dash-nav-item"><i class="fas fa-receipt"></i> Orders</a>
+      <a href="/seller/qr-code/" class="dash-nav-item"><i class="fas fa-qrcode"></i> QR Code</a>
+      <a href="/seller/profile/" class="dash-nav-item"><i class="fas fa-cog"></i> Shop Settings</a>
+      <a href="/seller/logout/" class="dash-nav-item logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-header">
+      <div>
+        <h1>Menu Items</h1>
+        <p>Manage your canteen's product listing</p>
+      </div>
+      <a href="/seller/products/add/" class="btn btn-primary"><i class="fas fa-plus"></i> Add Item</a>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% if products %}
+    <div class="products-manage-grid">
+      {% for product in products %}
+      <div class="manage-product-card {% if not product.is_available %}unavailable{% endif %}">
+        <div class="manage-product-img">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <div class="manage-product-img-placeholder"><i class="fas fa-utensils"></i></div>
+          {% endif %}
+          <div class="veg-indicator {% if product.is_veg %}veg{% else %}nonveg{% endif %}"></div>
+        </div>
+        <div class="manage-product-info">
+          <div class="manage-product-name">{{ product.name }}</div>
+          {% if product.category %}<div class="manage-product-cat">{{ product.category.name }}</div>{% endif %}
+          {% if product.description %}<div class="manage-product-desc">{{ product.description|truncatechars:50 }}</div>{% endif %}
+          <div class="manage-product-price">₹{{ product.price }}</div>
+        </div>
+        <div class="manage-product-actions">
+          <label class="toggle-switch" title="Toggle availability">
+            <input type="checkbox" {% if product.is_available %}checked{% endif %}
+              onchange="toggleProduct({{ product.id }}, this)">
+            <span class="toggle-slider"></span>
+          </label>
+          <a href="/seller/products/{{ product.id }}/edit/" class="action-btn edit-btn">
+            <i class="fas fa-edit"></i>
+          </a>
+          <form method="POST" action="/seller/products/{{ product.id }}/delete/"
+                onsubmit="return confirm('Delete {{ product.name }}?')">
+            {% csrf_token %}
+            <button type="submit" class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🍽️</div>
+      <h3>No menu items yet</h3>
+      <p>Add your first item to get started</p>
+      <a href="/seller/products/add/" class="btn btn-primary">Add First Item</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleProduct(productId, checkbox) {
+  fetch(`/seller/products/${productId}/toggle/`, {
+    method: 'POST',
+    headers: {'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json'}
+  })
+  .then(r => r.json())
+  .then(data => {
+    const card = checkbox.closest('.manage-product-card');
+    card.classList.toggle('unavailable', !data.available);
+  });
+}
+function getCookie(name) {
+  let c = null;
+  document.cookie.split(';').forEach(cookie => {
+    if (cookie.trim().startsWith(name + '=')) c = decodeURIComponent(cookie.trim().slice(name.length + 1));
+  });
+  return c;
+}
+</script>
+{% endblock %}

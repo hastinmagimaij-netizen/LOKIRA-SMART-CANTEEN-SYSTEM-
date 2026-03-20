@@ -1,0 +1,52 @@
+{% extends 'canteen/base.html' %}
+{% block title %}Seller Login – LOKIRA{% endblock %}
+{% block content %}
+
+<div class="auth-page auth-page-centered">
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <div class="auth-logo-wrap">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="10" fill="#FF6B35"/>
+          <path d="M10 28V14h4v10h8v4H10zm14-14h8v4h-8v-4zm0 5h8v4h-8v-4zm0 5h8v4h-8v-4z" fill="white"/>
+        </svg>
+      </div>
+      <h1>Seller Login</h1>
+      <p>Access your LOKIRA canteen dashboard</p>
+    </div>
+
+    <form method="POST" class="auth-form">
+      {% csrf_token %}
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="form-alert {{ message.tags }}">
+          <i class="fas fa-exclamation-circle"></i> {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="form-row">
+        <label>Email Address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="form-row">
+        <label>Password</label>
+        {{ form.password }}
+        {% if form.password.errors %}<span class="field-error">{{ form.password.errors.0 }}</span>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg">
+        <i class="fas fa-sign-in-alt"></i> Log In
+      </button>
+    </form>
+
+    <div class="auth-card-footer">
+      <p>Don't have a shop account? <a href="/seller/register/">Register here</a></p>
+      <p><a href="/admin-panel/login/">Admin Login →</a></p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
